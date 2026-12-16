@@ -62,8 +62,21 @@ def test_conditioned_path_hits_the_target_and_starts_at_the_chart_origin() -> No
     cp = conditioned_mean_path(0.25, a, nu, rho, x_star, 20_000, 20, 7)
     s = np.sqrt(1 - rho**2)
     assert (cp.xi[0], cp.eta[0]) == pytest.approx((-rho * a / nu / s, a / nu))
-    assert cp.xi[-1] == pytest.approx((x_star - rho * nu * cp.eta[-1]) / s, abs=1e-9)
+    assert cp.xi[-1] == pytest.approx((x_star - rho * cp.eta[-1]) / s, abs=1e-9)
     assert cp.ess > 1000
+
+
+def test_conditioned_mean_terminal_vol_matches_brute_force_at_nu_not_one() -> None:
+    """E[eta_T | x_T = x] from the bridge weights equals the average over plain samples landing near x (chart xi = (x - rho eta)/s)."""
+    rho, nu, a, x, T = -0.4, 0.8, 0.3, 0.5, 1.0
+    cp = conditioned_mean_path(T, a, nu, rho, x, 200_000, 50, 3)
+    rng = np.random.default_rng(4)
+    sig, var = simulate_vol_paths(rng, 1_000_000, T, a, nu, 50)
+    xt = rho * (sig - a) / nu - 0.5 * var + np.sqrt((1 - rho**2) * var) * rng.standard_normal(var.size)
+    near = np.abs(xt - x) < 0.02
+    eta = sig[near] / nu
+    assert near.sum() > 5000
+    assert cp.eta[-1] == pytest.approx(eta.mean(), abs=4 * eta.std() / np.sqrt(near.sum()) + 1e-3)
 
 
 def test_rho0_functional_density_matches_mckean_kernel() -> None:

@@ -172,7 +172,7 @@ def _conditioned_batch(rng: np.random.Generator, nb: int, T: float, alpha: float
     dv = 0.5 * dt * (s2[:, :-1] + s2[:, 1:])
     var = dv.sum(axis=1)
     xi0 = -rho * alpha / nu / s
-    xi_t = (x_target - rho * nu * eta[:, -1]) / s
+    xi_t = (x_target - rho * eta[:, -1]) / s
     d_star = xi_t - xi0
     inc = -dv / (2.0 * s) + np.sqrt(dv) * rng.standard_normal((nb, n_steps))
     inc += dv / var[:, None] * (d_star - inc.sum(axis=1))[:, None]

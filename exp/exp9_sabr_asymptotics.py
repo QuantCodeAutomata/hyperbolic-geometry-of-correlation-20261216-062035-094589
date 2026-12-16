@@ -143,23 +143,24 @@ def run_fig4b(sz: dict[str, int], out: Path) -> tuple[pd.DataFrame, dict[str, ob
 def path_deviation(cp, endpoint_eta: float, T: float) -> dict[str, float]:
     """Deviation of the conditional mean path from the geodesic joining (xi0, eta0) to the endpoint with eta_T = endpoint_eta.
 
-    The geodesic is traversed at constant hyperbolic speed, aligned with calendar time (u = t/T). Returns the RMS over
-    the time grid in (xi, eta) units, its root-sum-square version, and the chord / hyperbolic length used as references.
+    The geodesic is traversed at constant hyperbolic speed, aligned with calendar time (u = t/T). 'rms' is the RMS over the
+    time grid of the SABR-metric distance (Eq. 5, d_unit / nu) between the mean path and the geodesic point; 'pct_length'
+    is rms / d in percent, d the geodesic length. 'rms_xi_eta' is the Euclidean RMS in the (xi, eta) chart.
     """
     a, nu, rho = cfg.EXP9_FIG4C_ALPHA, cfg.EXP9_FIG4C_NU, cfg.EXP9_FIG4C_RHO
     s = np.sqrt(1.0 - rho**2)
     p0 = (-rho * a / nu / s, a / nu)
-    p1 = ((cfg.EXP9_FIG4C_LOGM - rho * nu * endpoint_eta) / s, endpoint_eta)
+    p1 = ((cfg.EXP9_FIG4C_LOGM - rho * endpoint_eta) / s, endpoint_eta)
     gx, gy = geodesic_path(p0, p1, cp.t / T)
     dev2 = (gx - cp.xi) ** 2 + (gy - cp.eta) ** 2
-    chord = float(np.hypot(p1[0] - p0[0], p1[1] - p0[1]))
-    return {"rms": float(np.sqrt(dev2.mean())), "rss": float(np.sqrt(dev2.sum())), "max_dev": float(np.sqrt(dev2.max())),
-            "chord": chord, "hyp_length": float(poincare_distance(*p0, *p1, 1.0)),
-            "pct_chord": 100.0 * float(np.sqrt(dev2.mean())) / chord}
+    rms = float(np.sqrt(np.mean(poincare_distance(gx, gy, cp.xi, cp.eta, nu) ** 2)))
+    length = float(poincare_distance(*p0, *p1, nu))
+    return {"rms": rms, "length": length, "pct_length": 100.0 * rms / length,
+            "rms_xi_eta": float(np.sqrt(dev2.mean())), "max_dev_xi_eta": float(np.sqrt(dev2.max()))}
 
 
 def run_fig4c(sz: dict[str, int], out: Path) -> pd.DataFrame:
-    """Conditional mean path given log(F_T/F_0) = 0.5 against the geodesic, for both endpoint choices."""
+    """Conditional mean path given log(F_T/F_0) = 0.5 against the geodesic to the optimal terminal vol (and, as a diagnostic, to the mean terminal vol)."""
     a, nu, rho = cfg.EXP9_FIG4C_ALPHA, cfg.EXP9_FIG4C_NU, cfg.EXP9_FIG4C_RHO
     z = nu / a * (-cfg.EXP9_FIG4C_LOGM)
     eta_star = a * np.sqrt(1.0 - 2.0 * rho * z + z * z) / nu
@@ -167,7 +168,7 @@ def run_fig4c(sz: dict[str, int], out: Path) -> pd.DataFrame:
     for i, T in enumerate(cfg.EXP9_FIG4C_MATURITIES):
         cp = conditioned_mean_path(T, a, nu, rho, cfg.EXP9_FIG4C_LOGM, sz["c_paths"], sz["c_steps"], cfg.EXP9_SEED + 100 + i)
         curves.append(cp)
-        for name, eta_T in (("conditional_mean", float(cp.eta[-1])), ("sigma_star", float(eta_star))):
+        for name, eta_T in (("sigma_star", float(eta_star)), ("conditional_mean", float(cp.eta[-1]))):
             dev = path_deviation(cp, eta_T, T)
             rows.append({"maturity": T, "endpoint": name, "eta_T": eta_T, "ess": cp.ess, "n_paths": cp.n_paths, **dev,
                          "paper_rms": cfg.PAPER_EXP9_FIG4C_RMS[i] if i < len(cfg.PAPER_EXP9_FIG4C_RMS) else np.nan,
@@ -177,7 +178,7 @@ def run_fig4c(sz: dict[str, int], out: Path) -> pd.DataFrame:
     fig, axes = plt.subplots(1, len(curves), figsize=(4 * len(curves), 3.6))
     s = np.sqrt(1.0 - rho**2)
     for ax, T, cp in zip(np.atleast_1d(axes), cfg.EXP9_FIG4C_MATURITIES, curves):
-        p1 = ((cfg.EXP9_FIG4C_LOGM - rho * nu * cp.eta[-1]) / s, cp.eta[-1])
+        p1 = ((cfg.EXP9_FIG4C_LOGM - rho * eta_star) / s, eta_star)
         gx, gy = geodesic_path((-rho * a / nu / s, a / nu), p1, np.linspace(0, 1, 200))
         ax.plot(gx, gy, "k-", label="geodesic")
         ax.plot(cp.xi, cp.eta, "r--", label="conditional mean")
@@ -260,9 +261,9 @@ def print_report(res: dict, sz: dict[str, int], elapsed: dict[str, float]) -> No
     pr(f"    log-log slope vs T (geodesic, Hagan) main window: {sl[f'capped:{cfg.EXP9_LOGM_WINDOW}']}; paper MC-error slope {cfg.PAPER_EXP9_SLOPE_RANGE}")
     pr("    other windows: see results/exp9_fig4b.csv")
     c = res["fig4c"]
-    pr("(4) Fig 4c RMS (xi,eta) / % of chord (measured | paper):")
+    pr("(4) Fig 4c RMS (SABR-metric distance) / % of geodesic length (measured | paper):")
     for _, r in c.iterrows():
-        pr(f"    T={r.maturity:.4f} {r.endpoint:16s} rms {r.rms:.4f} rss {r.rss:.3f} {r.pct_chord:5.2f}%  ESS {r.ess:.0f} | {r.paper_rms} / {r.paper_pct}%")
+        pr(f"    T={r.maturity:.4f} {r.endpoint:16s} rms {r.rms:.4f} (xi,eta: {r.rms_xi_eta:.4f}) {r.pct_length:5.2f}%  ESS {r.ess:.0f} | {r.paper_rms} / {r.paper_pct}%")
     pr(f"(5) heat kernel {json.dumps({k: float(f'{v:.4g}') for k, v in res['fig4d_summary'].items()})}")
     pr(f"    paper: with factor {cfg.PAPER_EXP9_HEAT_ERR_RANGE}, without at d=2 {cfg.PAPER_EXP9_NOFACTOR_D2_RANGE}")
     pr("(6) rho=0 functional:")
@@ -293,7 +294,7 @@ def main(argv: list[str] | None = None) -> dict:
         else:
             res[name] = r
     summary = {"identity": res["identity"], "fig4a": res["fig4a_summary"], "fig4b": res["fig4b_summary"],
-               "fig4d": res["fig4d_summary"], "elapsed_s": elapsed, "sizes": sz}
+               "fig4c": res["fig4c"].drop(columns=["paper_rms", "paper_pct"]).to_dict("records"), "fig4d": res["fig4d_summary"], "elapsed_s": elapsed, "sizes": sz}
     (out / "exp9_summary.json").write_text(json.dumps(summary, indent=2))
     print_report(res, sz, elapsed)
     return res
