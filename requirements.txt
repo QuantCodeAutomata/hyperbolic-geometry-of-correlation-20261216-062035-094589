@@ -1,0 +1,12 @@
+numpy>=1.26
+scipy>=1.13
+pandas>=2.2
+sympy>=1.12
+mpmath
+matplotlib
+statsmodels
+scikit-learn
+requests
+python-dotenv
+pytest
+numba
