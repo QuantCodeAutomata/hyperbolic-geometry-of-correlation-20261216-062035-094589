@@ -385,6 +385,41 @@ PAPER_EXP10_SYNTH_SHARES = {29.0: 1.00, 10.0: 0.82, 5.0: 0.45, 2.0: 0.09}
 
 # ---------------------------------------------------------------- exp 11: vol-elasticity family fits
 
+# Exponents p of the vol-elasticity family dsigma = nu sigma^p dW (beta = 1); source: paper Sec. 9.3, Table 8.
+EXP11_P_GRID = (0.0, 0.5, 1.0, 1.5, 2.0)
+# Data: 1M FX-ETF smiles, pairs and window (the OTC dataset of the paper is replaced by ETF-option smiles; not in the paper).
+EXP11_PAIRS = ["EURUSD", "USDJPY", "GBPUSD"]
+EXP11_TENOR = "1M"
+EXP11_START = "2014-06-01"
+EXP11_END = "2026-12-01"
+# Sampling frequency of the smiles (monthly / weekly): paper Sec. 9.3 uses 515 smiles; reduced run is monthly.
+EXP11_FREQ_PAPER = "weekly"
+EXP11_FREQ_RUN = "monthly"
+# Fit bounds on (sigma0, nu_eff, rho) with nu_eff = nu sigma0^(p-1) (scaling reduction); not specified in the paper.
+EXP11_SIGMA0_BOUNDS = (1e-3, 2.0)
+EXP11_NU_EFF_BOUNDS = (1e-3, 30.0)
+EXP11_RHO_BOUND = 0.999
+# Multi-start grid for (nu_eff, rho); sigma0 starts at the ATM vol. Not specified in the paper.
+EXP11_START_NU = (0.3, 1.0, 3.0)
+EXP11_START_RHO = (-0.4, 0.4)
+# Tolerances (bp of vol RMS) of the "all five p within tol of the best" shares; source: paper Sec. 9.3.
+EXP11_NEAR_BEST_BP = (1.0, 0.5)
+# Closed-form check of the p = 1 solver: (sigma0, nu, rho, strikes k); not specified in the paper.
+EXP11_CLOSED_FORM_CASES = ((0.3, 0.7, -0.6), (0.1, 1.2, 0.3), (0.08, 0.5, -0.1))
+EXP11_CLOSED_FORM_K = (-0.5, -0.1, -0.02, 0.02, 0.1, 0.5)
+# Date window of the tiny smoke run (EURUSD only; not specified in the paper).
+EXP11_QUICK_WINDOW = ("2015-04-01", "2015-05-01")
+# Paper reference numbers (Sec. 9.3, Table 8, Figure 6c). Keys are p.
+PAPER_EXP11_MEDIAN_RMS_BP = {0.0: 1.29, 0.5: 1.40, 1.0: 1.99, 1.5: 2.84, 2.0: 3.71}
+PAPER_EXP11_BEST_SHARE = {0.0: 0.563, 0.5: 0.285, 1.0: 0.113, 1.5: 0.031, 2.0: 0.008}
+PAPER_EXP11_WILCOXON = {"p0_vs_p1": 1.6e-21, "p1_vs_p2": 9e-84, "p0_vs_p05": 0.41}
+PAPER_EXP11_N_SMILES = 515
+PAPER_EXP11_PAIRS_P0_BEST = 5  # of 6 pairs (USDJPY prefers p ~ 0.5)
+PAPER_EXP11_ALL_WITHIN_TOL = 0.998
+PAPER_EXP11_MEDIAN_TOL_BP = 29.0
+PAPER_EXP11_NEAR_BEST = {1.0: 0.126, 0.5: 0.037}
+PAPER_EXP11_IQR_BP = {0.0: (0.8, 1.3, 1.8), 2.0: (2.4, 3.7, 5.2)}
+
 # ---------------------------------------------------------------- exp 12: Heston vs Bates
 
 # ---------------------------------------------------------------- exp 13: skew maturity structure

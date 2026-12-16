@@ -214,7 +214,7 @@ def black_chain(
 
 MIN_EXPIRY_DAYS = 7  # expiries closer than this are not used (pin risk, no time value)
 MAX_EXPIRY_RATIO = 3.0  # maximal T_upper / T_lower of the two expiries bracketing a tenor
-TENOR_YEARS = {"1M": 1 / 12, "3M": 0.25, "1Y": 1.0}
+TENOR_YEARS = {"1M": 1 / 12, "3M": 0.25, "6M": 0.5, "1Y": 1.0}
 DAYS_PER_YEAR = 365.0
 FORWARD_MODES = ("parity", "spot", "auto")
 
