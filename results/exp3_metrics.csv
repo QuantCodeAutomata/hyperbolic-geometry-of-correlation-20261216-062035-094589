@@ -1,0 +1,28 @@
+case,metric,measured,paper
+"gauge invariance of d(K), general gauge",F' = F_of(A x_F + C),389.22588533503773,389.226
+"gauge invariance of d(K), general gauge",alpha' = A alpha,0.425,0.425
+"gauge invariance of d(K), general gauge",max |d(K) - d'(K')| (46 strikes),2.1316282072803006e-14,8.9e-15
+F_of(A x) = A^(1/(1-beta)) F_of(x),relative error (C = 0),2.220446049250313e-16,
+"Table 2: general gauge (A=1.7, C=0.35, beta=0.6)",max smile discrepancy [bp],13.669981439514977,13.7
+"Table 2: general gauge (A=1.7, C=0.35, beta=0.6)",max |d - d'| (distance invariance),2.1316282072803006e-14,
+"Table 2: translation only (A=1.0, C=0.7, beta=0.6)",max smile discrepancy [bp],44.933615536706526,44.9
+"Table 2: translation only (A=1.0, C=0.7, beta=0.6)",max |d - d'| (distance invariance),7.993605777301127e-15,
+"Table 2: translation only, beta=1 (A=1.0, C=0.7, beta=1.0)",max smile discrepancy [bp],3.11972669919669e-10,1.1e-10
+"Table 2: translation only, beta=1 (A=1.0, C=0.7, beta=1.0)",max |d - d'| (distance invariance),0.0,
+"Table 2: general gauge, beta=1 (A=1.7, C=0.7, beta=1.0)",max smile discrepancy [bp],2075.5157212292456,2075.5
+"Table 2: general gauge, beta=1 (A=1.7, C=0.7, beta=1.0)",max |d - d'| (distance invariance),2.6645352591003757e-15,
+"Table 2: dilation only (A=2.2, C=0.0, beta=0.6)",max smile discrepancy [bp],4.961309141293668e-11,5.8e-12
+"Table 2: dilation only (A=2.2, C=0.0, beta=0.6)",max |d - d'| (distance invariance),2.0872192862952943e-14,
+control check,max |bp(direct) - bp(from log(F/K) mismatch)| over rows [bp],1.5165824152063578e-09,3.9e-12
+control check,general gauge: bp(direct) - bp(from log(F/K) mismatch) [bp],9.332801198524976e-11,3.9e-12
+beta=1 translation,max |F'/F - e^C|,8.881784197001252e-16,0.0
+beta=1 translation,max |log(F'/K') - log(F/K)|,7.077671781985373e-16,0.0
+beta=0.6 dilation A=2.2,max |F'/F - A^(1/(1-beta))|/A^(1/(1-beta)),2.220446049250313e-16,0.0
+beta=0.6 dilation A=2.2,max |K'/K - A^(1/(1-beta))|/A^(1/(1-beta)),6.661338147750939e-16,0.0
+beta=0.6 dilation A=2.2,max |log(F'/K') - log(F/K)|,1.1379786002407855e-15,0.0
+converse rho=-0.4 vs rho=0.1,"residual without gauge (A=1, C=0)",1.3537405856650242,
+converse rho=-0.4 vs rho=0.1,"best residual over (log A, C) [d-space sup norm]",0.9257583061149122,1.14
+converse rho=-0.4 vs rho=0.1,best log A,-0.07777407237717764,
+converse rho=-0.4 vs rho=0.1,best C,0.950074282123504,
+converse rho=-0.4 vs rho=0.1,restarts reaching the same minimum (of 12),12.0,
+actual gauge element (same rho),max |d - d'| under the full action (state and strikes),2.1316282072803006e-14,5e-15

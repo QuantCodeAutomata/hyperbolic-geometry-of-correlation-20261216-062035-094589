@@ -1,0 +1,8 @@
+{
+ "psl2r_im_w_equals_eta_over_abs_cz_d_squared": true,
+ "psl2r_dw_dz_equals_inverse_square": true,
+ "psl2r_pullback_ratio_is_one": true,
+ "gauge_whitened_chart_action": true,
+ "gauge_mobius_matrix_form": true,
+ "gauge_z_invariant": true
+}

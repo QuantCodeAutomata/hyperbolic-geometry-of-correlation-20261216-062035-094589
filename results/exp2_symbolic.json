@@ -1,0 +1,14 @@
+{
+ "cosh_d_matches_whitened_chart": true,
+ "stationary_at_sigma_star": true,
+ "sigma_star_is_a_root": true,
+ "cosh_nu_d_equals_cosh_xH": true,
+ "sigma_star_over_alpha_squared": true,
+ "prop3_dxH_equals_inverse_radical": true,
+ "prop3_ddec_equals_inverse_sqrt_form": true,
+ "prop3_radical_identity": true,
+ "prop3_xH_zero_at_origin": true,
+ "prop3_arcsinh_rho_over_s_equals_artanh": true,
+ "arc_arc_length_identity": true,
+ "arc_sinh_series_is_hagan_series": true
+}

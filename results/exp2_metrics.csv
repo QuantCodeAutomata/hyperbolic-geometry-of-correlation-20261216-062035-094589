@@ -1,0 +1,16 @@
+case,metric,measured,paper
+nu*d = |x_H| vs numerical minimisation (460 cases),max |nu d_formula - nu d_numeric|,1.5987211554602254e-14,3e-13
+nu*d = |x_H| vs numerical minimisation (460 cases),max relative |sigma_opt - sigma*|,8.050739291730137e-08,
+Prop. 3 grid 801x39,max |x_H - decomposition|,2.5490720645393594e-13,2.1e-13
+Prop. 3 grid 801x39,median |x_H - decomposition|,4.440892098500626e-16,
+Prop. 3 grid 801x39,argmax z at max error,-7.36,
+"arc-length identity, beta in (0.0, 0.3, 0.6, 0.9)",max |u_exact - (x_F - x_K)|,2.1316282072803006e-14,1.1e-15
+"arc-length identity, beta in (0.0, 0.3, 0.6, 0.9)",max relative residual,4.886710204452654e-13,
+"arc-length identity, beta in (0.0, 0.3, 0.6, 0.9)","max relative error vs 50-digit value, exact form",3.628268686282561e-14,
+"arc-length identity, beta in (0.0, 0.3, 0.6, 0.9)","max relative error vs 50-digit value, direct x_F - x_K",4.525228785708712e-13,
+"truncated series, beta=0.3",max relative error of u (K in range),6.449043521428166e-09,
+"truncated series, beta=0.5",max relative error of u (K in range),8.585469002397872e-10,
+"truncated series, beta=0.7",max relative error of u (K in range),4.012012944087928e-11,
+rho = 0,max |x_H(z) - arcsinh z|,4.440892098500626e-16,0.0
+rho = 0,max |z/x_H(z) - (-z)/x_H(-z)|,1.0658141036401503e-14,0.0
+rho = -0.4,max |z/x_H(z) - (-z)/x_H(-z)| (skew),0.7432138294128721,

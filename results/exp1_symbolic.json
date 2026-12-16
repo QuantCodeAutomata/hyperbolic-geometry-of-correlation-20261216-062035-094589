@@ -1,0 +1,21 @@
+{
+ "pullback_equals_eq5": true,
+ "gamma_xi_xi_eta": true,
+ "gamma_eta_xi_xi": true,
+ "gamma_eta_eta_eta": true,
+ "other_christoffel_zero": true,
+ "ricci_equals_minus_nu2_g": true,
+ "scalar_curvature_minus_2nu2": true,
+ "gaussian_curvature_minus_nu2": true,
+ "geodesic_residual_xi_zero": true,
+ "geodesic_residual_eta_zero": true,
+ "unit_speed": true,
+ "on_semicircle": true,
+ "lemma1_t_star_stationary": true,
+ "lemma1_second_derivative_positive": true,
+ "lemma1_sinh2_dmin_equals_dx2_over_eta2": true,
+ "lemma1_cosh_dmin_positive": true,
+ "hypercycle_offset_equals_minus_rho_eta_over_s": true,
+ "hypercycle_ratio_equals_minus_rho_over_s": true,
+ "hypercycle_arcsinh_form_equals_artanh": true
+}

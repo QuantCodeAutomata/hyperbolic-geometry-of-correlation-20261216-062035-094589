@@ -1,0 +1,100 @@
+{
+ "symbolic": {
+  "metric_matches_eq18": true,
+  "shape_gauss_curvature": "-1/2",
+  "shape_curvature_half_trace_normalisation": "-1"
+ },
+ "finite_difference_metric_rel_dev": 1.975788310737414e-09,
+ "distance_decomposition": {
+  "configured_range": {
+   "eig_range": [
+    0.1,
+    10.0
+   ],
+   "max_abs_error": 1.9184653865522705e-13,
+   "max_rel_error": 3.4522860746458266e-14
+  },
+  "wide_range_0.01_100": {
+   "eig_range": [
+    0.01,
+    100.0
+   ],
+   "max_abs_error": 1.1480594253043819e-10,
+   "max_rel_error": 1.1015553861247522e-11
+  }
+ },
+ "geometry": {
+  "rays": {
+   "0.2": {
+    "mean_distance": 0.2027325540540822,
+    "std_distance": 2.374208948242311e-17,
+    "artanh_rho": 0.2027325540540822,
+    "tanh_mean_distance": 0.19999999999999998,
+    "max_dev_numeric_minimisation": 2.7755575615628914e-17,
+    "angle_from_vertical_minus_arcsin_rho": 5.551115123125783e-17
+   },
+   "0.5": {
+    "mean_distance": 0.5493061443340549,
+    "std_distance": 6.935508251642289e-17,
+    "artanh_rho": 0.5493061443340549,
+    "tanh_mean_distance": 0.5,
+    "max_dev_numeric_minimisation": 1.1102230246251565e-16,
+    "angle_from_vertical_minus_arcsin_rho": 1.1102230246251565e-16
+   },
+   "0.9": {
+    "mean_distance": 1.4722194895832201,
+    "std_distance": 2.220446049250313e-16,
+    "artanh_rho": 1.4722194895832204,
+    "tanh_mean_distance": 0.8999999999999999,
+    "max_dev_numeric_minimisation": 2.220446049250313e-16,
+    "angle_from_vertical_minus_arcsin_rho": 0.0
+   }
+  },
+  "semicircle_additivity_error": 0.0,
+  "semicircle_radius_error": 4.440892098500626e-16
+ },
+ "table3": {
+  "2": {
+   "swelling": 1.714874054268232,
+   "euclid": {
+    "reported_pct": 26.962421671579,
+    "realised_pct": 26.55380510517845,
+    "error_pct": -1.5155039535312609,
+    "det_ratio_to_geometric_mean": 1.714874054268232
+   },
+   "logeuclid": {
+    "reported_pct": 20.9514475068466,
+    "realised_pct": 26.560021220906428,
+    "error_pct": 26.769385323983165,
+    "det_ratio_to_geometric_mean": 1.000000000000007
+   },
+   "karcher": {
+    "reported_pct": 20.954820039915518,
+    "realised_pct": 26.561444803143964,
+    "error_pct": 26.75577624884746,
+    "det_ratio_to_geometric_mean": 1.0000000000000036
+   }
+  },
+  "5": {
+   "swelling": 2.239338409124018,
+   "euclid": {
+    "reported_pct": 22.40134136739438,
+    "realised_pct": 22.05879365870039,
+    "error_pct": -1.5291392737426635,
+    "det_ratio_to_geometric_mean": 2.239338409124018
+   },
+   "logeuclid": {
+    "reported_pct": 16.30730813878326,
+    "realised_pct": 22.233274186079775,
+    "error_pct": 36.33932710943837,
+    "det_ratio_to_geometric_mean": 1.0000000000000142
+   },
+   "karcher": {
+    "reported_pct": 16.35338949724413,
+    "realised_pct": 22.258069808238997,
+    "error_pct": 36.10676741962222,
+    "det_ratio_to_geometric_mean": 1.0000000000000142
+   }
+  }
+ }
+}

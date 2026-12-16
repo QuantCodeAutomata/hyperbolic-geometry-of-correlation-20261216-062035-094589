@@ -1,0 +1,24 @@
+case,metric,measured,paper
+precision nu=1.0 lin-grid rho=-0.4,std delta (direct subtraction),2.31005772436711e-16,1.6e-15
+precision nu=1.0 lin-grid rho=-0.4,range delta (direct subtraction),4.6074255521944e-15,9.4e-15
+precision nu=1.0 lin-grid rho=-0.4,max |delta - |artanh rho|/nu|,3.608224830031759e-15,
+precision nu=1.0 log-grid rho=-0.4,std delta (direct subtraction),1.6037415615029197e-15,1.6e-15
+precision nu=1.0 log-grid rho=-0.4,range delta (direct subtraction),1.5376588891058418e-14,9.4e-15
+precision nu=1.0 log-grid rho=-0.4,max |delta - |artanh rho|/nu|,1.1102230246251565e-14,
+precision nu=0.35 lin-grid rho=-0.4,std delta (direct subtraction),6.821324464969807e-16,
+precision nu=0.35 lin-grid rho=-0.4,range delta (direct subtraction),1.3100631690576847e-14,
+precision nu=0.35 lin-grid rho=-0.4,max |delta - |artanh rho|/nu|,1.021405182655144e-14,
+precision nu=0.35 log-grid rho=-0.4,std delta (direct subtraction),4.585382380345746e-15,
+precision nu=0.35 log-grid rho=-0.4,range delta (direct subtraction),4.39648317751562e-14,
+precision nu=0.35 log-grid rho=-0.4,max |delta - |artanh rho|/nu|,3.175237850427948e-14,
+Fig.1 grids (240 points),max range of delta over lines,5.10702591327572e-15,8.1e-15
+Fig.1 grids (240 points),max |delta - |artanh rho||,4.9960036108132044e-15,5.8e-15
+Fig.1 grids (240 points),delta for |rho|=0.2,0.20273255405408222,0.2
+Fig.1 grids (240 points),delta for |rho|=0.6,0.6931471805599455,0.69
+independent check (12 cases),"max spread, direct subtraction",1.3322676295501878e-15,3e-15
+independent check (12 cases),"max spread, subtraction-free",0.0,2.2e-16
+consequences,max |delta| at rho = 0,0.0,0.0
+consequences,side of geodesic = -sign(rho) (all lines),1.0,1.0
+consequences,"delta(|rho|=0.9999), unit nu (monotone: True)",4.951718775643224,
+Lemma 1 (50 random points),max |d_numeric - arcsinh(|xi-c|/eta)|,1.9677402068873917e-14,
+Lemma 1 (50 random points),max relative error of t*,1.4163937058923483e-08,
