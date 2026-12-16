@@ -417,6 +417,10 @@ def load_fx_smiles(
     Raw bars are cached in /tmp/fx_cache; missing contracts are downloaded when ``download`` is set. ``meta`` holds
     ``coverage`` (per pair/tenor: first/last date, rows, sample dates) and the processing settings.
     """
+    key = hashlib.sha256(json.dumps([sorted(pairs), sorted(tenors), start_date, end_date, freq, forward]).encode()).hexdigest()[:16]
+    cache_path = FX_CACHE_DIR / f"smiles_{key}.pkl"
+    if cache_path.exists() and not download:
+        return pd.read_pickle(cache_path)
     start = max(pd.Timestamp(start_date), pd.Timestamp(OPTION_BARS_START))
     etfs = [FX_ETF[p][0] for p in pairs]
     if download:
@@ -443,4 +447,5 @@ def load_fx_smiles(
             "ETF close": "load_ohlcv(adjust_dividends=False)", "FX spot": "load_ohlcv('C:<pair>')"},
         "cache_dir": str(FX_CACHE_DIR), "etf": {p: FX_ETF[p][0] for p in pairs},
     }
+    pd.to_pickle((smiles, meta), cache_path)
     return smiles, meta

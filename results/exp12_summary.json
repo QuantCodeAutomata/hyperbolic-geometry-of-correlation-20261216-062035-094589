@@ -1,0 +1,660 @@
+{
+ "config": {
+  "full": true,
+  "quick": false,
+  "tenor_sets": [
+   [
+    "1M",
+    "3M"
+   ],
+   [
+    "1M",
+    "3M",
+    "6M"
+   ]
+  ],
+  "cos_n": 256,
+  "cos_l": 12.0,
+  "n_workers": 2,
+  "tolerance": "tol_proxy of each smile at every quote",
+  "n_pair_days": {
+   "main": 223,
+   "extra": 46
+  },
+  "n_per_pair_main": {
+   "EURUSD": 205,
+   "USDJPY": 10,
+   "GBPUSD": 8
+  }
+ },
+ "table9": [
+  {
+   "set": "1M+3M",
+   "model": "heston",
+   "metric": "median_rms_bp_1M",
+   "measured": 15.543950589618966,
+   "paper": 11.9,
+   "n": 223
+  },
+  {
+   "set": "1M+3M",
+   "model": "heston",
+   "metric": "median_rms_bp_3M",
+   "measured": 11.981691096724724,
+   "paper": 11.1,
+   "n": 223
+  },
+  {
+   "set": "1M+3M",
+   "model": "heston",
+   "metric": "median_rms_bp_pooled_tenor_level",
+   "measured": 13.574755025774845,
+   "paper": 11.2,
+   "n": 223
+  },
+  {
+   "set": "1M+3M",
+   "model": "heston",
+   "metric": "median_rms_bp_pair_day_level",
+   "measured": 14.081186375018817,
+   "paper": NaN,
+   "n": 223
+  },
+  {
+   "set": "1M+3M",
+   "model": "heston",
+   "metric": "mean_rms_bp_pair_day_level",
+   "measured": 17.28983302700464,
+   "paper": NaN,
+   "n": 223
+  },
+  {
+   "set": "1M+3M",
+   "model": "heston",
+   "metric": "share_inside_tol_proxy_all_quotes",
+   "measured": 0.547085201793722,
+   "paper": 0.53,
+   "n": 223
+  },
+  {
+   "set": "1M+3M",
+   "model": "heston",
+   "metric": "share_inside_29bp_all_quotes",
+   "measured": 0.547085201793722,
+   "paper": NaN,
+   "n": 223
+  },
+  {
+   "set": "1M+3M",
+   "model": "heston",
+   "metric": "median_tol_proxy_bp",
+   "measured": 29.734021035468764,
+   "paper": NaN,
+   "n": 223
+  },
+  {
+   "set": "1M+3M",
+   "model": "heston",
+   "metric": "max_abs_rms_diff_vs_reference_cos_bp",
+   "measured": 0.000155708715936953,
+   "paper": NaN,
+   "n": 223
+  },
+  {
+   "set": "1M+3M",
+   "model": "bates",
+   "metric": "median_rms_bp_1M",
+   "measured": 5.462362478854927,
+   "paper": 6.1,
+   "n": 223
+  },
+  {
+   "set": "1M+3M",
+   "model": "bates",
+   "metric": "median_rms_bp_3M",
+   "measured": 4.699917105786607,
+   "paper": 7.7,
+   "n": 223
+  },
+  {
+   "set": "1M+3M",
+   "model": "bates",
+   "metric": "median_rms_bp_pooled_tenor_level",
+   "measured": 5.216115720913885,
+   "paper": 6.5,
+   "n": 223
+  },
+  {
+   "set": "1M+3M",
+   "model": "bates",
+   "metric": "median_rms_bp_pair_day_level",
+   "measured": 5.594496571482084,
+   "paper": NaN,
+   "n": 223
+  },
+  {
+   "set": "1M+3M",
+   "model": "bates",
+   "metric": "mean_rms_bp_pair_day_level",
+   "measured": 8.876622673477598,
+   "paper": NaN,
+   "n": 223
+  },
+  {
+   "set": "1M+3M",
+   "model": "bates",
+   "metric": "share_inside_tol_proxy_all_quotes",
+   "measured": 0.905829596412556,
+   "paper": 0.74,
+   "n": 223
+  },
+  {
+   "set": "1M+3M",
+   "model": "bates",
+   "metric": "share_inside_29bp_all_quotes",
+   "measured": 0.820627802690583,
+   "paper": NaN,
+   "n": 223
+  },
+  {
+   "set": "1M+3M",
+   "model": "bates",
+   "metric": "median_tol_proxy_bp",
+   "measured": 29.734021035468764,
+   "paper": NaN,
+   "n": 223
+  },
+  {
+   "set": "1M+3M",
+   "model": "bates",
+   "metric": "max_abs_rms_diff_vs_reference_cos_bp",
+   "measured": 0.07174879150603886,
+   "paper": NaN,
+   "n": 223
+  },
+  {
+   "set": "1M+3M",
+   "model": "heston",
+   "metric": "feller_ratio_median",
+   "measured": 0.5072686304089754,
+   "paper": 0.47,
+   "n": 223
+  },
+  {
+   "set": "1M+3M",
+   "model": "heston",
+   "metric": "feller_violating_share",
+   "measured": 0.8968609865470852,
+   "paper": 1.0,
+   "n": 223
+  },
+  {
+   "set": "1M+3M",
+   "model": "heston",
+   "metric": "soft_direction_cond_median",
+   "measured": 2904.883081780778,
+   "paper": NaN,
+   "n": 223
+  },
+  {
+   "set": "1M+3M",
+   "model": "heston",
+   "metric": "soft_share_median_v0",
+   "measured": 0.0002380744174556386,
+   "paper": NaN,
+   "n": 223
+  },
+  {
+   "set": "1M+3M",
+   "model": "heston",
+   "metric": "soft_share_median_kappa",
+   "measured": 0.7717238679282035,
+   "paper": 0.82,
+   "n": 223
+  },
+  {
+   "set": "1M+3M",
+   "model": "heston",
+   "metric": "soft_share_median_theta",
+   "measured": 0.0546452657810231,
+   "paper": 0.05,
+   "n": 223
+  },
+  {
+   "set": "1M+3M",
+   "model": "heston",
+   "metric": "soft_share_median_xi",
+   "measured": 0.07900277726795807,
+   "paper": 0.11,
+   "n": 223
+  },
+  {
+   "set": "1M+3M",
+   "model": "heston",
+   "metric": "soft_share_median_rho",
+   "measured": 2.132913422321704e-05,
+   "paper": NaN,
+   "n": 223
+  },
+  {
+   "set": "1M+3M",
+   "model": "heston",
+   "metric": "kappa_on_bound_share",
+   "measured": 0.36771300448430494,
+   "paper": NaN,
+   "n": 223
+  },
+  {
+   "set": "1M+3M",
+   "model": "bates",
+   "metric": "lam_delta_on_bound_share",
+   "measured": 0.5964125560538116,
+   "paper": 0.34,
+   "n": 223
+  },
+  {
+   "set": "1M+3M",
+   "model": "bates",
+   "metric": "lam_on_bound_share",
+   "measured": 0.33183856502242154,
+   "paper": NaN,
+   "n": 223
+  },
+  {
+   "set": "1M+3M",
+   "model": "bates",
+   "metric": "delta_on_bound_share",
+   "measured": 0.4663677130044843,
+   "paper": NaN,
+   "n": 223
+  },
+  {
+   "set": "1M+3M",
+   "model": "bates",
+   "metric": "any_jump_param_on_bound_share",
+   "measured": 0.6143497757847534,
+   "paper": NaN,
+   "n": 223
+  },
+  {
+   "set": "1M+3M",
+   "model": "bates",
+   "metric": "jump_variance_share_median",
+   "measured": 0.2563790936895969,
+   "paper": 0.21,
+   "n": 223
+  },
+  {
+   "set": "1M+3M+6M",
+   "model": "heston",
+   "metric": "median_rms_bp_1M",
+   "measured": 22.630321543143317,
+   "paper": 11.9,
+   "n": 46
+  },
+  {
+   "set": "1M+3M+6M",
+   "model": "heston",
+   "metric": "median_rms_bp_3M",
+   "measured": 25.287145112060806,
+   "paper": 11.1,
+   "n": 46
+  },
+  {
+   "set": "1M+3M+6M",
+   "model": "heston",
+   "metric": "median_rms_bp_6M",
+   "measured": 20.31061175496925,
+   "paper": NaN,
+   "n": 46
+  },
+  {
+   "set": "1M+3M+6M",
+   "model": "heston",
+   "metric": "median_rms_bp_pooled_tenor_level",
+   "measured": 22.399692517482347,
+   "paper": 11.2,
+   "n": 46
+  },
+  {
+   "set": "1M+3M+6M",
+   "model": "heston",
+   "metric": "median_rms_bp_pair_day_level",
+   "measured": 25.26559523907516,
+   "paper": NaN,
+   "n": 46
+  },
+  {
+   "set": "1M+3M+6M",
+   "model": "heston",
+   "metric": "mean_rms_bp_pair_day_level",
+   "measured": 27.587082600637952,
+   "paper": NaN,
+   "n": 46
+  },
+  {
+   "set": "1M+3M+6M",
+   "model": "heston",
+   "metric": "share_inside_tol_proxy_all_quotes",
+   "measured": 0.21739130434782608,
+   "paper": 0.53,
+   "n": 46
+  },
+  {
+   "set": "1M+3M+6M",
+   "model": "heston",
+   "metric": "share_inside_29bp_all_quotes",
+   "measured": 0.1956521739130435,
+   "paper": NaN,
+   "n": 46
+  },
+  {
+   "set": "1M+3M+6M",
+   "model": "heston",
+   "metric": "median_tol_proxy_bp",
+   "measured": 35.74244191745109,
+   "paper": NaN,
+   "n": 46
+  },
+  {
+   "set": "1M+3M+6M",
+   "model": "heston",
+   "metric": "max_abs_rms_diff_vs_reference_cos_bp",
+   "measured": 8.880042501857588e-05,
+   "paper": NaN,
+   "n": 46
+  },
+  {
+   "set": "1M+3M+6M",
+   "model": "bates",
+   "metric": "median_rms_bp_1M",
+   "measured": 14.176072317381438,
+   "paper": 6.1,
+   "n": 46
+  },
+  {
+   "set": "1M+3M+6M",
+   "model": "bates",
+   "metric": "median_rms_bp_3M",
+   "measured": 20.78997652884253,
+   "paper": 7.7,
+   "n": 46
+  },
+  {
+   "set": "1M+3M+6M",
+   "model": "bates",
+   "metric": "median_rms_bp_6M",
+   "measured": 16.355801776975415,
+   "paper": NaN,
+   "n": 46
+  },
+  {
+   "set": "1M+3M+6M",
+   "model": "bates",
+   "metric": "median_rms_bp_pooled_tenor_level",
+   "measured": 16.817537632504003,
+   "paper": 6.5,
+   "n": 46
+  },
+  {
+   "set": "1M+3M+6M",
+   "model": "bates",
+   "metric": "median_rms_bp_pair_day_level",
+   "measured": 17.93140034047827,
+   "paper": NaN,
+   "n": 46
+  },
+  {
+   "set": "1M+3M+6M",
+   "model": "bates",
+   "metric": "mean_rms_bp_pair_day_level",
+   "measured": 21.19758005441179,
+   "paper": NaN,
+   "n": 46
+  },
+  {
+   "set": "1M+3M+6M",
+   "model": "bates",
+   "metric": "share_inside_tol_proxy_all_quotes",
+   "measured": 0.5217391304347826,
+   "paper": 0.74,
+   "n": 46
+  },
+  {
+   "set": "1M+3M+6M",
+   "model": "bates",
+   "metric": "share_inside_29bp_all_quotes",
+   "measured": 0.34782608695652173,
+   "paper": NaN,
+   "n": 46
+  },
+  {
+   "set": "1M+3M+6M",
+   "model": "bates",
+   "metric": "median_tol_proxy_bp",
+   "measured": 35.74244191745109,
+   "paper": NaN,
+   "n": 46
+  },
+  {
+   "set": "1M+3M+6M",
+   "model": "bates",
+   "metric": "max_abs_rms_diff_vs_reference_cos_bp",
+   "measured": 0.014187379606028117,
+   "paper": NaN,
+   "n": 46
+  },
+  {
+   "set": "1M+3M+6M",
+   "model": "heston",
+   "metric": "feller_ratio_median",
+   "measured": 0.4436529693088287,
+   "paper": 0.47,
+   "n": 46
+  },
+  {
+   "set": "1M+3M+6M",
+   "model": "heston",
+   "metric": "feller_violating_share",
+   "measured": 0.9130434782608695,
+   "paper": 1.0,
+   "n": 46
+  },
+  {
+   "set": "1M+3M+6M",
+   "model": "heston",
+   "metric": "soft_direction_cond_median",
+   "measured": 1149.6761168692437,
+   "paper": NaN,
+   "n": 46
+  },
+  {
+   "set": "1M+3M+6M",
+   "model": "heston",
+   "metric": "soft_share_median_v0",
+   "measured": 0.0005771685420899731,
+   "paper": NaN,
+   "n": 46
+  },
+  {
+   "set": "1M+3M+6M",
+   "model": "heston",
+   "metric": "soft_share_median_kappa",
+   "measured": 0.7788466837418646,
+   "paper": 0.82,
+   "n": 46
+  },
+  {
+   "set": "1M+3M+6M",
+   "model": "heston",
+   "metric": "soft_share_median_theta",
+   "measured": 0.022747102378648715,
+   "paper": 0.05,
+   "n": 46
+  },
+  {
+   "set": "1M+3M+6M",
+   "model": "heston",
+   "metric": "soft_share_median_xi",
+   "measured": 0.1129851048099347,
+   "paper": 0.11,
+   "n": 46
+  },
+  {
+   "set": "1M+3M+6M",
+   "model": "heston",
+   "metric": "soft_share_median_rho",
+   "measured": 8.844584803338967e-05,
+   "paper": NaN,
+   "n": 46
+  },
+  {
+   "set": "1M+3M+6M",
+   "model": "heston",
+   "metric": "kappa_on_bound_share",
+   "measured": 0.2608695652173913,
+   "paper": NaN,
+   "n": 46
+  },
+  {
+   "set": "1M+3M+6M",
+   "model": "bates",
+   "metric": "lam_delta_on_bound_share",
+   "measured": 0.5652173913043478,
+   "paper": 0.34,
+   "n": 46
+  },
+  {
+   "set": "1M+3M+6M",
+   "model": "bates",
+   "metric": "lam_on_bound_share",
+   "measured": 0.21739130434782608,
+   "paper": NaN,
+   "n": 46
+  },
+  {
+   "set": "1M+3M+6M",
+   "model": "bates",
+   "metric": "delta_on_bound_share",
+   "measured": 0.4782608695652174,
+   "paper": NaN,
+   "n": 46
+  },
+  {
+   "set": "1M+3M+6M",
+   "model": "bates",
+   "metric": "any_jump_param_on_bound_share",
+   "measured": 0.6304347826086957,
+   "paper": NaN,
+   "n": 46
+  },
+  {
+   "set": "1M+3M+6M",
+   "model": "bates",
+   "metric": "jump_variance_share_median",
+   "measured": 0.2733018990159985,
+   "paper": 0.21,
+   "n": 46
+  }
+ ],
+ "kappa_profile": {
+  "n_pair_days": 223,
+  "grid_share_all_quotes_in_tol_proxy": {
+   "mean": 0.3617339312406577,
+   "median": 0.25
+  },
+  "grid_share_all_quotes_in_10bp": {
+   "mean": 0.02242152466367713,
+   "median": 0.0
+  },
+  "grid_share_rms_in_tol_proxy": {
+   "mean": 0.819880418535127,
+   "median": 1.0
+  },
+  "grid_share_rms_in_10bp": {
+   "mean": 0.12406576980568011,
+   "median": 0.0
+  },
+  "median_rms_over_best_by_grid": [
+   1.5107233601977395,
+   1.4742558990479264,
+   1.4388265316315558,
+   1.4195019603534336,
+   1.3713667254490964,
+   1.3017773319028585,
+   1.2235148719863584,
+   1.137456577275326,
+   1.106936808836606,
+   1.098401237030239,
+   1.1084013859079203,
+   1.1617908012421798
+  ],
+  "kappa_grid": [
+   0.1,
+   0.1545313066823975,
+   0.23879924744969194,
+   0.3690195974317407,
+   0.5702508058253918,
+   0.8812160216088794,
+   1.3617546328868393,
+   2.1043372280081187,
+   3.2518598154450875,
+   5.025141464287093,
+   7.765416767401811,
+   12.0
+  ]
+ },
+ "ridge": {
+  "n_pair_days_with_ge3_near_optimal": 45,
+  "median_n_near_optimal": 4.0,
+  "median_std_log_lam_delta2": 1.185498368729214,
+  "median_std_log_lam": 0.43141065814663115,
+  "median_std_log_delta": 0.6647793821344908,
+  "median_std_log_jump_variance": 0.26029073212248577,
+  "share_ridge_tighter_than_lam_and_delta": 0.35555555555555557,
+  "near_optimal_window_bp": 1.0
+ },
+ "curvature": {
+  "spearman_spread_vs_rms_pooled": 0.2328029502917395,
+  "spearman_k_v0_vs_1M_rms": 0.23760215212008934,
+  "log10_spread_median": 4.569471006756875,
+  "log10_spread_q25_q75": [
+   3.430276102458497,
+   6.880733425510327
+  ],
+  "per_pair": {
+   "EURUSD": {
+    "n": 205,
+    "spearman_spread_vs_rms": 0.21843963728043905
+   },
+   "GBPUSD": {
+    "n": 8,
+    "spearman_spread_vs_rms": 0.11904761904761905
+   },
+   "USDJPY": {
+    "n": 10,
+    "spearman_spread_vs_rms": 0.6242424242424242
+   }
+  }
+ },
+ "pricer_validation_max_rel_price_error": {
+  "production": [
+   8.35295523435983e-11,
+   7.717567565521425e-08,
+   3.410488289492207e-05,
+   5.839243963471018e-09,
+   9.677901266593129e-11
+  ],
+  "reference": [
+   2.8894040903994597e-11,
+   6.515549877324861e-12,
+   1.412237493214424e-11,
+   1.2644782598445367e-11,
+   1.1754977079576212e-11
+  ]
+ },
+ "runtime_s": {
+  "main_set": 937.0321609973907,
+  "total": 1064.358210325241
+ }
+}

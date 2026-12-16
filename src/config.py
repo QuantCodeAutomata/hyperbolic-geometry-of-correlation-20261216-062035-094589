@@ -382,6 +382,32 @@ EXP10_ROUNDTRIP_CASES = 200
 EXP10_SEED = 0
 # Paper reference numbers for the synthetic 13-strike smile (share of 11 beta grid points within tolerance).
 PAPER_EXP10_SYNTH_SHARES = {29.0: 1.00, 10.0: 0.82, 5.0: 0.45, 2.0: 0.09}
+# Market part (paper Sec. 9.1-9.2, Table 7). The OTC bid/ask vol quotes of the paper are replaced by FX-ETF option smiles
+# (not in the paper); the per-smile noise proxy `tol_proxy` replaces the bid-ask tolerance.
+EXP10_PAIRS = ["EURUSD", "USDJPY", "GBPUSD", "USDCAD", "USDCHF", "AUDUSD"]  # paper Sec. 9.1 (6 pairs)
+EXP10_TENORS = ["1M", "3M", "6M", "1Y"]  # paper: 1M/3M/1Y; 6M is loaded too, rows exist only for a few pairs
+EXP10_START = "2012-12-20"
+EXP10_END = "2026-12-04"
+# Subsampling: first available smile of each calendar week (fits, paper: 13,026 smiles) / month (profiles, 3110 smiles) per pair-tenor.
+EXP10_FIT_FREQ = "W"
+EXP10_PROFILE_FREQ = "M"
+EXP10_MEDIAN_TOL_BP = 29.0  # paper Sec. 9.1: median per-smile tolerance; used as sensitivity replacement of tol_proxy
+EXP10_NU2T_THRESHOLD = 1.25  # paper Sec. 9.2 / Fig. 5d: nu^2 T above which the beta = 1 fit is flagged
+EXP10_NU2T_QUANTILE = 0.99
+EXP10_HIST_BINS = 40  # Fig. 5d histogram bins (not specified in the paper)
+# Number of smiles of the tiny smoke run (not specified in the paper).
+EXP10_QUICK_SMILES = 12
+# Paper reference numbers (Sec. 9.1-9.2, Table 7, Fig. 5c-d).
+PAPER_EXP10_N_FIT = 13026
+PAPER_EXP10_N_PROFILE = 3110
+PAPER_EXP10_MEDIAN_RMS_BP = 2.1
+PAPER_EXP10_FIT_WITHIN_TOL = 0.999
+PAPER_EXP10_MEDIAN_TOL_BP = 29.0
+PAPER_EXP10_PROFILE_SHARES = {"bid_ask": 0.999, 10.0: 0.987, 5.0: 0.906, 2.0: 0.441}
+PAPER_EXP10_RHO_BETA0_BETA1 = (-0.133, -0.216)
+PAPER_EXP10_NU2T_MEDIAN = {"1M": 0.25, "3M": 0.33, "1Y": 0.48}
+PAPER_EXP10_NU2T_Q99_RANGE = (0.59, 0.82)
+PAPER_EXP10_NU2T_SHARE_ABOVE = 0.0004
 
 # ---------------------------------------------------------------- exp 11: vol-elasticity family fits
 
@@ -421,8 +447,100 @@ PAPER_EXP11_NEAR_BEST = {1.0: 0.126, 0.5: 0.037}
 PAPER_EXP11_IQR_BP = {0.0: (0.8, 1.3, 1.8), 2.0: (2.4, 3.7, 5.2)}
 
 # ---------------------------------------------------------------- exp 12: Heston vs Bates
+# Data: FX smiles reconstructed from FX-ETF options through data.data_loader.load_fx_smiles (cached). The paper's 1025 monthly
+# pair-days with 1M/3M/1Y x 5 quotes are not available; three-tenor coverage is thin, so the main set uses the 1M+3M pair-days
+# (10 quotes) and the 1M+3M+6M pair-days (15 quotes) are an extra set. Deviation from the paper (Sec. 9.4).
+EXP12_PAIRS = ["EURUSD", "USDJPY", "GBPUSD", "USDCAD", "USDCHF", "AUDUSD"]  # loader call (cache key)
+EXP12_LOAD_TENORS = ["1M", "3M", "6M", "1Y"]  # loader call (cache key)
+EXP12_START = "2012-12-20"  # loader call (cache key)
+EXP12_END = "2026-12-04"  # loader call (cache key)
+EXP12_TENOR_SETS = (("1M", "3M"), ("1M", "3M", "6M"))  # (main, extra) required tenors per pair-day (paper: 1M, 3M, 1Y)
+# Pair-day selection: every pair-day carrying all required tenors (223 for 1M+3M, 46 for 1M+3M+6M; not specified in the paper).
+EXP12_MAX_PAIR_DAYS_PAPER = None  # None = all pair-days of the set
+EXP12_MAX_PAIR_DAYS_RUN = None  # None = all pair-days of the set (calibration is fast enough to use the full list)
+# Model: forward measure with zero domestic and foreign rates, Black on the forward (rates unavailable; not specified in the paper).
+EXP12_COS_N = 256  # COS series terms per smile (validated against Gil-Pelaez; not specified in the paper)
+EXP12_COS_L = 12.0  # COS truncation width in cumulant standard deviations (Fang-Oosterlee 2008)
+EXP12_COS_N_REFERENCE = 2048  # terms of the high-accuracy COS (validation against Gil-Pelaez, re-pricing of the fits)
+EXP12_COS_L_REFERENCE = 30.0  # truncation width of the high-accuracy COS (heavy-tailed, Feller-violating fits need > 12)
+EXP12_PARAM_LOWER = (1e-4, 0.1, 1e-4, 0.01, -0.99, 0.01, -0.5, 0.01)  # v0, kappa, theta, xi, rho, lam, mu_j, delta_j (not specified in the paper)
+EXP12_PARAM_UPPER = (1.0, 12.0, 1.0, 3.0, 0.99, 5.0, 0.5, 0.5)  # upper bounds, same order (not specified in the paper)
+EXP12_N_HESTON_STARTS = 3  # best global-grid points refined by least squares (not specified in the paper)
+EXP12_BOUND_FRAC = 0.005  # a parameter is "on a bound" within this fraction of its (log-)range (not specified in the paper)
+EXP12_PENALTY_VOL = 1.0  # vol assigned to non-finite model prices during the search (not specified in the paper)
+# Tolerance: tol_proxy of each smile (noise proxy replacing the bid-ask tolerance) for every quote; sensitivity at 29 bp.
+EXP12_TOL_SENSITIVITY_BP = 29.0  # fixed tolerance sensitivity (paper: median bid-ask tolerance 29 bp)
+EXP12_TOL_PROFILE_BP = 10.0  # tight tolerance of the kappa profile (paper Sec. 9.4)
+# kappa profiling: fix kappa on a log grid, refit the other parameters (paper: 343 pair-days; here a stratified subsample).
+EXP12_KAPPA_GRID_N = 12  # grid points on [0.1, 12], log-spaced (paper Sec. 9.4: log grid; size not specified)
+EXP12_N_PROFILE_PAPER = 343  # pair-days profiled in the paper
+EXP12_N_PROFILE_RUN = 100  # cap of the stratified subsample (systematic sample over pair, year, date order)
+# Bates ridge check: fix delta_j on a log grid, refit; near-optimal = RMS within this many bp of the best (not specified).
+EXP12_DELTA_GRID = (0.02, 0.035, 0.06, 0.1, 0.17, 0.3, 0.5)  # delta_j grid of the ridge profile (not specified in the paper)
+EXP12_N_RIDGE_PAPER = 100  # pair-days of the ridge profile in the --full run
+EXP12_N_RIDGE_RUN = 40  # pair-days of the ridge profile in the default run
+EXP12_NEAR_OPT_BP = 1.0  # near-optimal window of the ridge check
+EXP12_STAT_BAND = (0.01, 0.99)  # stationary CIR variance band for the curvature spread (not specified in the paper)
+EXP12_N_WORKERS = 2  # worker processes of the calibration loop
+EXP12_QUICK_PAIR_DAYS = 4  # pair-days of the smoke run
+EXP12_VALIDATION_CASES = (  # (v0, kappa, theta, xi, rho, lam, mu_j, delta_j, T): COS vs Gil-Pelaez cases
+    (0.04, 2.0, 0.04, 0.3, -0.7, 0.0, 0.0, 0.0, 0.25),
+    (0.01, 3.0, 0.012, 0.6, -0.4, 0.0, 0.0, 0.0, 1 / 12),
+    (0.02, 1.0, 0.03, 0.8, 0.3, 0.0, 0.0, 0.0, 0.5),
+    (0.01, 4.0, 0.008, 0.3, -0.3, 0.5, -0.05, 0.1, 0.25),
+    (0.02, 1.5, 0.03, 0.5, -0.5, 1.5, 0.0, 0.05, 1 / 12),
+)
+# Reference values reported in the paper (Sec. 9.4, Table 9); tenors 1M / 3M / 1Y.
+PAPER_EXP12_N_PAIR_DAYS = 1025
+PAPER_EXP12_HESTON_RMS_BP = {"1M": 11.9, "3M": 11.1, "1Y": 8.5, "pooled": 11.2}
+PAPER_EXP12_BATES_RMS_BP = {"1M": 6.1, "3M": 7.7, "1Y": 4.6, "pooled": 6.5}
+PAPER_EXP12_HESTON_INSIDE_TOL = 0.53
+PAPER_EXP12_BATES_INSIDE_TOL = 0.74
+PAPER_EXP12_FELLER_MEDIAN = 0.47
+PAPER_EXP12_FELLER_VIOLATING = 1.00
+PAPER_EXP12_SOFT_SHARES = {"kappa": 0.82, "xi": 0.11, "theta": 0.05}  # median norm shares of the softest direction
+PAPER_EXP12_BATES_ON_BOUND = 0.34
+PAPER_EXP12_JUMP_VAR_SHARE = 0.21
+PAPER_EXP12_KAPPA_GRID_INSIDE = {"bid_ask": 0.83, "10bp": 0.39}
+PAPER_EXP12_N_PROFILE = 343
+PAPER_EXP12_SPEARMAN_SPREAD = {"pooled": 0.37, "per_pair_range": (0.28, 0.49)}
+PAPER_EXP12_SPEARMAN_K0_ERR_1M = -0.04
 
 # ---------------------------------------------------------------- exp 13: skew maturity structure
+# Data: FX-ETF smiles (daily) of six pairs; the OTC dataset with 1025 aligned 1M/3M/1Y pair-days is not available (paper Sec. 9.4).
+EXP13_PAIRS = ["EURUSD", "USDJPY", "GBPUSD", "USDCAD", "USDCHF", "AUDUSD"]
+EXP13_START = "2012-12-20"
+EXP13_END = "2026-12-04"
+# Triples of tenors (labels of the loader); main run uses 1M/3M/6M (deviation: the paper uses 1M/3M/1Y), the extra one 1M/3M/1Y.
+# Maturities T (years) are taken from the loader column T (constant tenors, year fractions as stored by the loader; the day count is not
+# specified in the paper).
+EXP13_TENORS = ("1M", "3M", "6M")
+EXP13_TENORS_EXTRA = ("1M", "3M", "1Y")
+# Bounds (1/year) and number of grid points of the log-grid over the mean-reversion speed lambda in the 1-D profile search
+# (log a is profiled out in closed form); not specified in the paper.
+EXP13_LAMBDA_BOUNDS = (1e-3, 1e3)
+EXP13_LAMBDA_GRID = 61
+# Synthetic validation: number of random days, gamma range of the power-law generator, (a, lambda) ranges of the lambda-SABR
+# generator (a: skew level at T -> 0; lambda in 1/year), maturities (years), seed; not specified in the paper.
+EXP13_SYNTH_DAYS = 200
+EXP13_SYNTH_GAMMA = (0.05, 0.6)
+EXP13_SYNTH_A = (-0.4, -0.05)
+EXP13_SYNTH_LAMBDA = (0.3, 20.0)
+EXP13_SYNTH_T = (1.0 / 12.0, 0.25, 0.5)
+EXP13_SEED = 0
+# Number of aligned days of the tiny smoke run; not specified in the paper.
+EXP13_QUICK_DAYS = 6
+# Paper reference numbers (Sec. 9.4, Figure 6d).
+PAPER_EXP13_N_DAYS = 1025
+PAPER_EXP13_N_SAME_SIGN = 950
+PAPER_EXP13_MEDIAN_RMS_BP = {"1M": 1.9, "3M": 2.2, "1Y": 2.4}
+PAPER_EXP13_POWER_WIN_SHARE = 0.68
+PAPER_EXP13_MEDIAN_LOG_RMSE = {"power": 0.031, "lambda_sabr": 0.066}
+PAPER_EXP13_WILCOXON_P = 2e-45
+PAPER_EXP13_PAIR_WIN_SHARE = {"AUDUSD": 0.76, "USDCHF": 0.75, "EURUSD": 0.68, "GBPUSD": 0.68, "USDCAD": 0.63, "USDJPY": 0.58}
+PAPER_EXP13_PAIR_GAMMA = {"AUDUSD": 0.24, "USDCHF": 0.33, "EURUSD": 0.22, "GBPUSD": 0.19, "USDCAD": 0.30, "USDJPY": 0.39}
+PAPER_EXP13_GAMMA_POOLED = (0.15, 0.27, 0.39)
+
 
 # ---------------------------------------------------------------- exp 14: out-of-sample covariance averaging
 

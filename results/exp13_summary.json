@@ -1,0 +1,107 @@
+{
+ "config": {
+  "pairs": [
+   "EURUSD",
+   "USDJPY",
+   "GBPUSD",
+   "USDCAD",
+   "USDCHF",
+   "AUDUSD"
+  ],
+  "tenors": [
+   "1M",
+   "3M",
+   "6M"
+  ],
+  "lambda_bounds": [
+   0.001,
+   1000.0
+  ],
+  "full": true,
+  "quick": false,
+  "maturity_source": "column T of the smile table",
+  "metric": "RMS of log|S| residuals over the three maturities"
+ },
+ "n_smiles_loaded": 1527,
+ "n_rows_dropped_missing_quote_or_forward": 7,
+ "main": {
+  "tenors": [
+   "1M",
+   "3M",
+   "6M"
+  ],
+  "n_aligned_days": 46,
+  "n_same_sign_days": 43,
+  "median_rms_bp_aligned": {
+   "1M": 4.0737873163064195,
+   "3M": 4.51606000225764,
+   "6M": 5.0084696190774185
+  },
+  "power_win_share": 0.5813953488372093,
+  "median_log_rmse": {
+   "power": 0.08339528378130814,
+   "lambda_sabr": 0.09440872486565073
+  },
+  "wilcoxon_p": 0.13063861592263493,
+  "gamma": {
+   "q25": 0.022341699979211205,
+   "median": 0.19731474684174474,
+   "q75": 0.3934666174838291
+  },
+  "hurst_H_median": 0.30268525315825523,
+  "lambda_median": 3.2471223217691474,
+  "lambda_share_at_bound": 0.23255813953488372
+ },
+ "synthetic_validation": {
+  "power": {
+   "power_win_share": 1.0,
+   "max_abs_gamma_error": 1.0824674490095276e-15,
+   "max_log_rmse_power": 1.3807294645527456e-15
+  },
+  "lambda": {
+   "power_win_share": 0.0,
+   "max_rel_lambda_error": 1.4897495459464949e-08,
+   "max_rel_a_error": 9.543052903460136e-09,
+   "max_log_rmse_lambda": 3.1162402840823406e-09
+  }
+ },
+ "extra_1M_3M_1Y": {
+  "tenors": [
+   "1M",
+   "3M",
+   "1Y"
+  ],
+  "n_aligned_days": 4,
+  "n_same_sign_days": 4,
+  "median_rms_bp_aligned": {
+   "1M": 4.180770946642525,
+   "3M": 6.146889010047044,
+   "1Y": 3.955126415980259
+  },
+  "power_win_share": 0.5,
+  "median_log_rmse": {
+   "power": 0.06311125009228677,
+   "lambda_sabr": 0.05939637546206852
+  },
+  "wilcoxon_p": 0.625,
+  "gamma": {
+   "q25": 0.29495281536266654,
+   "median": 0.341430014068122,
+   "q75": 0.36639101038711197
+  },
+  "hurst_H_median": 0.158569985931878,
+  "lambda_median": 3.743551946122908,
+  "lambda_share_at_bound": 0.0
+ },
+ "median_rms_bp_all_smiles": {
+  "1M": 4.004078476995027,
+  "3M": 3.5026280433989183,
+  "6M": 4.116578039468489,
+  "1Y": 3.7026460705187096
+ },
+ "runtime_s": {
+  "load": 0.002864837646484375,
+  "fits": 81.0700056552887,
+  "total": 85.2563202381134
+ }
+}
