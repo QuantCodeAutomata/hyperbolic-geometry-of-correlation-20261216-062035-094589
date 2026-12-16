@@ -12,6 +12,8 @@ import pandas as pd
 import requests
 from dotenv import load_dotenv
 
+from src.fx_options import TENOR_YEARS, expiry_smiles, tenor_quotes
+
 API_ROOT = "https://quantx-api.limex.pro/apis/dataloader"
 FIELDS = ("open", "high", "low", "close", "volume")
 BATCH_SIZE = 15  # tickers per request; batches are split by ticker, never by date
@@ -202,3 +204,243 @@ def load_ohlcv(
     bars.to_csv(bars_path, index=False)
     meta_path.write_text(json.dumps(meta, indent=2, default=str))
     return bars, meta
+
+
+# ---------------------------------------------------------------------------
+# FX-ETF option bars (Massive REST) -> raw caches for the reconstructed FX smiles
+# ---------------------------------------------------------------------------
+
+MASSIVE_ROOT = "https://api.massive.com"
+FX_CACHE_DIR = Path("/tmp/fx_cache")  # raw option bars, outside the repository, never committed
+FX_ETF = {  # pair -> (ETF, True if the ETF is quoted as USD per foreign unit, i.e. the pair is FOR/USD)
+    "EURUSD": ("FXE", True),
+    "USDJPY": ("FXY", False),
+    "GBPUSD": ("FXB", True),
+    "AUDUSD": ("FXA", True),
+    "USDCHF": ("FXF", False),
+    "USDCAD": ("FXC", False),
+}
+OPTION_BARS_START = "2014-06-02"  # first date of option trade history in the Massive plan
+OPTION_LOOKBACK_DAYS = 800  # bars requested per contract: expiry - 800 days .. expiry (covers LEAPS)
+OPTION_STRIKE_BAND = 0.25  # contracts with a strike outside [min spot*(1-b), max spot*(1+b)] over their life are skipped
+OPTION_BAR_COLUMNS = ("ticker", "date", "open", "high", "low", "close", "volume", "n", "vw")
+
+
+def _massive_get(url: str, params: dict | None = None) -> dict:
+    """GET on the Massive REST API with the bearer key and retries on throttling / server errors."""
+    load_dotenv()
+    headers = {"Authorization": f"Bearer {os.environ['MASSIVE_API_KEY']}"}
+    for attempt in range(5):
+        response = requests.get(url, params=params, headers=headers, timeout=120)
+        if response.status_code not in RETRY_STATUSES or attempt == 4:
+            break
+        time.sleep(float(response.headers.get("Retry-After") or 2 * 2**attempt))
+    if response.status_code != 200:
+        raise DataloaderError(f"{url}: HTTP {response.status_code} {response.text[:200]}")
+    return response.json()
+
+
+def list_option_contracts(underlying: str, use_cache: bool = True) -> pd.DataFrame:
+    """All listed (expired and live) standard contracts of ``underlying``: ticker, type, strike, expiry.
+
+    Source: Massive ``/v3/reference/options/contracts`` (expired=true plus live). Adjusted contracts (non-standard
+    root after a special distribution) are dropped. Cached in /tmp/fx_cache/contracts_<underlying>.csv.gz.
+    """
+    path = FX_CACHE_DIR / f"contracts_{underlying}.csv.gz"
+    if use_cache and path.exists():
+        return pd.read_csv(path, parse_dates=["expiration_date"])
+    rows = []
+    for expired in ("true", "false"):
+        url, params = MASSIVE_ROOT + "/v3/reference/options/contracts", {
+            "underlying_ticker": underlying, "expired": expired, "limit": 1000,
+            "sort": "expiration_date", "order": "asc"}
+        while url:
+            page = _massive_get(url, params)
+            rows += page.get("results", [])
+            url, params = page.get("next_url"), None
+    contracts = pd.DataFrame(rows).drop_duplicates("ticker")
+    contracts = contracts[contracts["ticker"].str.startswith(f"O:{underlying}") & (contracts["shares_per_contract"] == 100)]
+    contracts = contracts[["ticker", "contract_type", "strike_price", "expiration_date", "exercise_style"]]
+    FX_CACHE_DIR.mkdir(parents=True, exist_ok=True)
+    contracts.to_csv(path, index=False)
+    return contracts.assign(expiration_date=pd.to_datetime(contracts["expiration_date"]))
+
+
+def _contract_bars(ticker: str, first: str, last: str) -> pd.DataFrame:
+    """Daily bars of one option contract (empty if it never traded in the window)."""
+    answer = _massive_get(
+        f"{MASSIVE_ROOT}/v2/aggs/ticker/{ticker}/range/1/day/{first}/{last}",
+        {"limit": 50000, "sort": "asc", "adjusted": "false"},
+    )
+    rows = answer.get("results") or []
+    bars = pd.DataFrame(rows, columns=["t", "o", "h", "l", "c", "v", "n", "vw"])
+    stamps = pd.to_datetime(bars["t"], unit="ms", utc=True).dt.tz_convert("America/New_York")
+    bars.insert(0, "date", stamps.dt.normalize().dt.tz_localize(None).dt.strftime("%Y-%m-%d"))
+    bars.insert(0, "ticker", ticker)
+    bars = bars.drop(columns="t").rename(columns={"o": "open", "h": "high", "l": "low", "c": "close", "v": "volume"})
+    return bars[list(OPTION_BAR_COLUMNS)]
+
+
+def _contracts_to_download(underlying: str, spot: pd.Series, start_date: str, end_date: str) -> pd.DataFrame:
+    """Contracts alive in [start_date, end_date] (+ the 800-day horizon of the longest tenor) whose strike is within
+    the band around the ETF price range over the bar window."""
+    contracts = list_option_contracts(underlying)
+    horizon = pd.Timestamp(end_date) + pd.Timedelta(days=OPTION_LOOKBACK_DAYS)
+    contracts = contracts[
+        (contracts["expiration_date"] >= max(pd.Timestamp(start_date), pd.Timestamp(OPTION_BARS_START)))
+        & (contracts["expiration_date"] <= horizon)].copy()
+    first = (contracts["expiration_date"] - pd.Timedelta(days=OPTION_LOOKBACK_DAYS)).clip(lower=pd.Timestamp(OPTION_BARS_START))
+    lows, highs = [], []
+    for start, end in zip(first, contracts["expiration_date"]):
+        window = spot.loc[start:end]
+        lows.append(window.min() if len(window) else float("nan"))
+        highs.append(window.max() if len(window) else float("nan"))
+    contracts["first"], contracts["spot_lo"], contracts["spot_hi"] = first, lows, highs
+    ok = (contracts["strike_price"] >= contracts["spot_lo"] * (1 - OPTION_STRIKE_BAND)) & (
+        contracts["strike_price"] <= contracts["spot_hi"] * (1 + OPTION_STRIKE_BAND))
+    return contracts[ok].sort_values(["expiration_date", "strike_price"], ignore_index=True)
+
+
+def download_option_bars(
+    underlyings: list[str], end_date: str, start_date: str = OPTION_BARS_START, log: bool = True
+) -> dict[str, int]:
+    """Download (resumable) daily bars of all FX-ETF option contracts into /tmp/fx_cache/bars_<underlying>.csv.
+
+    One Massive aggregates request per contract, MAX_PARALLEL requests in flight; ``done_<underlying>.txt`` lists the
+    contracts already requested (also those without any trade), so an interrupted run continues where it stopped.
+    Returns the number of contracts requested per underlying in this call.
+    """
+    FX_CACHE_DIR.mkdir(parents=True, exist_ok=True)
+    closes, _ = load_ohlcv(underlyings, "2014-01-01", end_date, adjust_dividends=False)
+    requested = {}
+    for underlying in underlyings:
+        spot = closes[closes["ticker"] == underlying].set_index("date")["close"]
+        todo = _contracts_to_download(underlying, spot, start_date, end_date)
+        bars_path, done_path = FX_CACHE_DIR / f"bars_{underlying}.csv", FX_CACHE_DIR / f"done_{underlying}.txt"
+        done = set(done_path.read_text().split()) if done_path.exists() else set()
+        todo = todo[~todo["ticker"].isin(done)]
+        if not bars_path.exists():
+            bars_path.write_text(",".join(OPTION_BAR_COLUMNS) + "\n")
+        requested[underlying] = len(todo)
+        started = time.time()
+
+        def fetch(row: pd.Series) -> pd.DataFrame:
+            return _contract_bars(row["ticker"], row["first"].strftime("%Y-%m-%d"), row["expiration_date"].strftime("%Y-%m-%d"))
+
+        with ThreadPoolExecutor(MAX_PARALLEL) as pool, open(bars_path, "a") as bars_file, open(done_path, "a") as done_file:
+            rows = [row for _, row in todo.iterrows()]
+            for i, bars in enumerate(pool.map(fetch, rows, chunksize=1)):
+                bars.to_csv(bars_file, header=False, index=False)
+                done_file.write(rows[i]["ticker"] + "\n")
+                if log and i % 2000 == 0:
+                    print(f"{underlying} {i}/{len(todo)} {time.time() - started:.0f}s", flush=True)
+                if i % 200 == 0:
+                    bars_file.flush()
+                    done_file.flush()
+    return requested
+
+
+FX_SMILE_COLUMNS = [
+    "date", "pair", "tenor", "atm", "rr25", "bf25", "rr10", "bf10", "F", "T", "spot", "etf_spot",
+    "n_strikes_used", "fit_rms", "tick_vol", "tol_proxy", "T_lower", "T_upper",
+]
+
+
+def _option_chain(underlying: str) -> pd.DataFrame:
+    """Cached daily option bars of one ETF joined with the contract terms (columns of an option chain)."""
+    bars = pd.read_csv(FX_CACHE_DIR / f"bars_{underlying}.csv", parse_dates=["date"]).drop_duplicates(["ticker", "date"])
+    terms = list_option_contracts(underlying).rename(columns={"strike_price": "strike", "expiration_date": "expiry"})
+    chain = bars.merge(terms[["ticker", "contract_type", "strike", "expiry"]], on="ticker", how="inner")
+    chain["is_call"] = chain["contract_type"] == "call"
+    return chain[["date", "expiry", "strike", "is_call", "close", "volume"]]
+
+
+def _sample_dates(trading_days: pd.DatetimeIndex, freq: str) -> pd.DatetimeIndex:
+    """Last trading day of every calendar month / ISO week, or every trading day."""
+    if freq == "daily":
+        return trading_days
+    assert freq in ("weekly", "monthly"), freq
+    period = trading_days.to_period("W" if freq == "weekly" else "M")
+    return trading_days.to_series().groupby(period).max().to_numpy()  # type: ignore[return-value]
+
+
+def _fx_smiles_of_pair(
+    pair: str, tenors: list[str], dates: pd.DatetimeIndex, etf_close: pd.Series, fx_close: pd.Series,
+    chain: pd.DataFrame, forward: str,
+) -> list[dict]:
+    """Rows (one per date and tenor) of the pair's smiles on the sample dates."""
+    invert = not FX_ETF[pair][1]
+    by_date = {d: g for d, g in chain[chain["date"].isin(dates)].groupby("date")}
+    rows = []
+    for date in dates:
+        if date not in by_date or date not in etf_close.index:
+            continue
+        etf_spot = float(etf_close[date])
+        smiles = expiry_smiles(by_date[date].drop(columns="date"), etf_spot, date, forward)
+        for tenor in tenors:
+            q = tenor_quotes(smiles, TENOR_YEARS[tenor], invert)
+            if q is None:
+                continue
+            fx_spot = float(fx_close.get(date, float("nan")))
+            ratio = q["F_etf"] / etf_spot
+            ratio = 1.0 / ratio if invert else ratio
+            rows.append({
+                "date": date, "pair": pair, "tenor": tenor, **{k: q[k] for k in ("atm", "rr25", "bf25", "rr10", "bf10")},
+                "F": fx_spot * ratio, "T": TENOR_YEARS[tenor], "spot": fx_spot, "etf_spot": etf_spot,
+                "n_strikes_used": q["n_strikes_used"], "fit_rms": q["fit_rms"], "tick_vol": q["tick_vol"],
+                "tol_proxy": max(q["fit_rms"], q["tick_vol"]), "T_lower": q["T_lower"], "T_upper": q["T_upper"],
+            })
+    return rows
+
+
+def load_fx_smiles(
+    pairs: list[str],
+    tenors: list[str],
+    start_date: str,
+    end_date: str,
+    freq: str = "monthly",
+    *,
+    forward: str = "auto",
+    download: bool = True,
+) -> tuple[pd.DataFrame, dict]:
+    """Daily smiles of FX-ETF options in the five-point form, one row per (date, pair, tenor).
+
+    Reconstructs ATM, 25d/10d risk reversal and butterfly (decimal vol units) of FXE/FXY/FXB/FXA/FXF/FXC options
+    (EURUSD, USDJPY, GBPUSD, AUDUSD, USDCHF, USDCAD) from Massive daily option bars, at the constant tenors ``tenors``
+    ("1M", "3M", "1Y"), on the last trading day of every month / week (``freq``) or every trading day. Pairs
+    quoted as USD/foreign (USDJPY, USDCHF, USDCAD) are the reciprocal of the ETF, so their risk reversals are the
+    ETF's with the opposite sign. ``spot`` is the FX daily close (``C:<pair>``, a UTC-day bar ending at 19:00-20:00 New York time, i.e. 3-4 hours after the ETF close), ``F`` = spot * the ETF forward/ETF
+    close ratio (oriented as the pair), ``etf_spot`` the unadjusted ETF close, ``T`` the constant tenor in years.
+    Bars carry no bid/ask: ``tol_proxy`` = max(fit_rms, tick_vol) (vol units) is a noise proxy, where ``fit_rms`` is
+    the RMS of the smile-fit residuals and ``tick_vol`` the vol-equivalent of half a 0.05 price tick at the ATM strike.
+
+    Raw bars are cached in /tmp/fx_cache; missing contracts are downloaded when ``download`` is set. ``meta`` holds
+    ``coverage`` (per pair/tenor: first/last date, rows, sample dates) and the processing settings.
+    """
+    start = max(pd.Timestamp(start_date), pd.Timestamp(OPTION_BARS_START))
+    etfs = [FX_ETF[p][0] for p in pairs]
+    if download:
+        download_option_bars(etfs, end_date, start.strftime("%Y-%m-%d"), log=False)
+    closes, _ = load_ohlcv(etfs, "2014-01-01", end_date, adjust_dividends=False)
+    fx = pd.concat([load_ohlcv([f"C:{p}"], "2014-01-01", end_date)[0] for p in pairs], ignore_index=True)
+    rows = []
+    for pair in pairs:
+        etf = FX_ETF[pair][0]
+        etf_close = closes[closes["ticker"] == etf].set_index("date")["close"]
+        pair_bars = fx[fx["ticker"] == f"C:{pair}"]
+        fx_close = pd.Series(pair_bars["close"].to_numpy(), index=pair_bars["timestamp"].dt.tz_localize(None))
+        days = etf_close.index[(etf_close.index >= start) & (etf_close.index <= pd.Timestamp(end_date))]
+        dates = pd.DatetimeIndex(_sample_dates(days, freq))
+        chain = _option_chain(etf)
+        rows += _fx_smiles_of_pair(pair, tenors, dates, etf_close, fx_close, chain, forward)
+    smiles = pd.DataFrame(rows, columns=FX_SMILE_COLUMNS)
+    smiles = smiles.sort_values(["pair", "tenor", "date"], ignore_index=True)
+    coverage = smiles.groupby(["pair", "tenor"]).agg(
+        first_date=("date", "min"), last_date=("date", "max"), n_rows=("date", "size")).reset_index()
+    meta = {
+        "coverage": coverage, "freq": freq, "forward": forward, "sources": {
+            "option bars": "Massive REST /v2/aggs (daily, adjusted=false), contracts /v3/reference/options/contracts",
+            "ETF close": "load_ohlcv(adjust_dividends=False)", "FX spot": "load_ohlcv('C:<pair>')"},
+        "cache_dir": str(FX_CACHE_DIR), "etf": {p: FX_ETF[p][0] for p in pairs},
+    }
+    return smiles, meta
