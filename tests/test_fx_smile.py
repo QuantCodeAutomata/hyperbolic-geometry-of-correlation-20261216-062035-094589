@@ -99,7 +99,7 @@ def test_profile_beta_known_answer_and_shares():
 
 def test_exp10_synthetic_shares_match_paper_and_market_part_flagged(tmp_path):
     res = e10.main(quick=True, out_dir=tmp_path)
-    assert "NOT RUN" in res["market_data_portion"]
+    assert "synthetic" in res["market_data_portion"]
     for tol, paper in cfg.PAPER_EXP10_SYNTH_SHARES.items():
         assert res["synthetic_profile"]["shares"][str(tol)] == pytest.approx(paper, abs=0.005)
     assert res["delta_roundtrip"]["max_abs_delta_error"] < 1e-12

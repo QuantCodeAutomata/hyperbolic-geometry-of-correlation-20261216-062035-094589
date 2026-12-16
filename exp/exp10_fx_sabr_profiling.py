@@ -273,9 +273,7 @@ def main(full: bool = False, quick: bool = False, out_dir: Path = RESULTS) -> di
     """Run the data-independent checks; writes results/exp10_fx_sabr_profiling.json."""
     t0 = time.time()
     res: dict = {
-        "market_data_portion": "NOT RUN: FX market smiles are not available; the market results of the paper "
-        "(Table on FX pairs) are not reproduced. Only the method is implemented and tested on "
-        "synthetic inputs.",
+        "market_data_portion": "Method checks on synthetic inputs; the market-smile results are written by the market-fit script to results/exp10_market_*.",
         "config": {
             "synthetic_theta": list(cfg.EXP10_SYNTH_THETA),
             "T": cfg.EXP10_SYNTH_T,

@@ -423,7 +423,7 @@ def load_fx_smiles(
         return pd.read_pickle(cache_path)
     start = max(pd.Timestamp(start_date), pd.Timestamp(OPTION_BARS_START))
     etfs = [FX_ETF[p][0] for p in pairs]
-    if download:
+    if download or any(not (FX_CACHE_DIR / f"bars_{e}.csv").exists() for e in etfs):
         download_option_bars(etfs, end_date, start.strftime("%Y-%m-%d"), log=False)
     closes, _ = load_ohlcv(etfs, "2014-01-01", end_date, adjust_dividends=False)
     fx = pd.concat([load_ohlcv([f"C:{p}"], "2014-01-01", end_date)[0] for p in pairs], ignore_index=True)
